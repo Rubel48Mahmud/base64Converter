@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pro Image Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #111827;
+            --text-sub: #6b7280;
+            --border: #e5e7eb;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 15px 10px; }
+            .container { margin-top: 10px; }
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 750px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 25px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .header p {
+            color: var(--text-sub);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #f3f4f6;
+            padding: 6px;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Content */
+        .content {
+            padding: 25px;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .upload-area input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+        }
+
+        /* Controls: Select & Textarea */
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        select {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            background: #fff;
+            color: #374151;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Preview Card */
+        .preview-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .preview-card img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            object-fit: contain;
+        }
+
+        /* Buttons */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .btn-outline { background: white; border: 1px solid #d1d5db; color: var(--text-main); }
+        .btn-outline:hover { background: #f9fafb; }
+
+        .btn-copy { background: #10b981; color: white; }
+        .btn-copy:hover { background: #059669; }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.error { background: var(--error); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Image Converter</h1>
+            <p>Developer Friendly Base64 Tools</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab1')">Image to Base64</button>
+            <button class="tab-btn" onclick="switchTab('tab2')">Base64 to Image</button>
+        </div>
+
+        <!-- Tab 1: Image to Base64 -->
+        <div id="tab1" class="content active">
+            <div class="upload-area">
+                <div class="icon-circle">📷</div>
+                <h3 style="font-size: 16px; font-weight: 600;">Upload Image</h3>
+                <p style="font-size: 12px; color: #9ca3af; margin-top: 5px;">Max size: 2MB (JPG, PNG)</p>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <!-- Loader -->
+            <div id="loading1" style="display: none; text-align: center; padding: 20px;">
+                <div class="loader" style="display:inline-block; border: 3px solid var(--primary); border-top-color: transparent;"></div>
+                <p style="color: var(--primary); font-size: 14px; margin-top:5px;">Processing...</p>
+            </div>
+
+            <div id="result1" class="preview-card">
+                <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 10px; text-align: left;">Preview:</p>
+                <img id="imgPreview" src="" alt="Preview">
+                
+                <div style="text-align: left;">
+                    
+                    <!-- Feature: Output Format Selection -->
+                    <div class="control-header">
+                        <label style="font-size: 13px; font-weight: 600;">Output Code:</label>
+                        <select id="formatSelect" onchange="updateFormat()">
+                            <option value="raw">Raw String (Default)</option>
+                            <option value="html">HTML &lt;img&gt; Tag</option>
+                            <option value="css">CSS Background</option>
+                        </select>
+                    </div>
+
+                    <textarea id="base64Output" readonly placeholder="Result will appear here..."></textarea>
+                    
+                    <div class="action-bar">
+                        <button class="btn btn-copy" onclick="copyBase64()"><span>📄</span> Copy Code</button>
+                        <button class="btn btn-outline" onclick="resetTab1()"><span>❌</span> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Base64 to Image -->
+        <div id="tab2" class="content">
+            <div style="margin-bottom: 15px;">
+                <p style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Enter Base64 String:</p>
+                <textarea id="base64Input" placeholder="Paste string here..."></textarea>
+                
+                <div class="action-bar">
+                    <button class="btn btn-outline" onclick="pasteFromClipboard()"><span>📋</span> Paste</button>
+                    <button class="btn btn-primary" onclick="convertResult()">
+                        <span id="btnText">🔄 Convert</span>
+                        <div class="loader" id="loader2"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="result2" class="preview-card">
+                <img id="finalImage" src="" alt="Final Image">
+                <div class="action-bar">
+                    <a id="downloadBtn" class="btn btn-primary" href="#" download="image.png"><span>⬇️</span> Download</a>
+                    <button class="btn btn-outline" onclick="clearTab2()">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <script>
+        // Global variable to store the raw base64 string
+        let rawBase64Data = "";
+
+        // --- Helper: Show Toast ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = isError ? 'toast show error' : 'toast show';
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // --- Tabs ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            const idx = tabId === 'tab1' ? 0 : 1;
+            document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+        }
+
+        // --- Image to Base64 ---
+        const fileInput = document.getElementById('fileInput');
+        const MAX_MB = 2;
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Size Check
+            const fileSizeMB = file.size / 1024 / 1024;
+            if (fileSizeMB > MAX_MB) {
+                alert(`⚠️ File too large! Limit: ${MAX_MB}MB.`);
+                this.value = ""; 
+                return;
+            }
+
+            // UI Updates
+            document.getElementById('loading1').style.display = 'block';
+            document.getElementById('result1').style.display = 'none';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                rawBase64Data = e.target.result; // Store raw data
+                
+                document.getElementById('imgPreview').src = rawBase64Data;
+                
+                // Reset dropdown to default and update textarea
+                document.getElementById('formatSelect').selectedIndex = 0;
+                updateFormat(); 
+
+                document.getElementById('loading1').style.display = 'none';
+                document.getElementById('result1').style.display = 'block';
+            };
+            reader.onerror = function() {
+                showToast("Error reading file", true);
+                document.getElementById('loading1').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Feature: Update Textarea based on Dropdown
+        function updateFormat() {
+            const format = document.getElementById('formatSelect').value;
+            const outputBox = document.getElementById('base64Output');
+            
+            if (!rawBase64Data) return;
+
+            if (format === 'raw') {
+                outputBox.value = rawBase64Data;
+            } else if (format === 'html') {
+                outputBox.value = `<img src="${rawBase64Data}" alt="Base64 Image" />`;
+            } else if (format === 'css') {
+                outputBox.value = `background-image: url('${rawBase64Data}');`;
+            }
+        }
+
+        // Copy Function
+        function copyBase64() {
+            const txt = document.getElementById("base64Output");
+            if (!txt.value) { showToast("Empty!", true); return; }
+
+            txt.select();
+            txt.setSelectionRange(0, 99999);
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(txt.value).then(() => showToast("Copied!"))
+                .catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+        }
+        function fallbackCopy() {
+            try { document.execCommand('copy'); showToast("Copied!"); } 
+            catch { showToast("Copy failed", true); }
+        }
+
+        function resetTab1() {
+            fileInput.value = "";
+            rawBase64Data = "";
+            document.getElementById('result1').style.display = 'none';
+            document.getElementById('base64Output').value = "";
+        }
+
+        // --- Base64 to Image ---
+        async function pasteFromClipboard() {
+            const inputField = document.getElementById('base64Input');
+            inputField.focus();
+
+            try {
+                const text = await navigator.clipboard.readText();
+                inputField.value = text;
+                showToast("Pasted successfully!");
+            } catch (err) {
+                showToast("Please long-press to paste", true);
+                inputField.select(); 
+            }
+        }
+
+        function convertResult() {
+            const input = document.getElementById('base64Input').value.trim();
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader2');
+            const btn = document.querySelector('#tab2 .btn-primary');
+
+            if (!input) { showToast("Please paste string", true); return; }
+
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const img = document.getElementById('finalImage');
+                const downloadBtn = document.getElementById('downloadBtn');
+
+                // Basic validation: Check if it looks like an image tag or css
+                // If user pastes HTML tag, try to extract src
+                let cleanInput = input;
+                if (input.includes('<img')) {
+                    const match = input.match(/src=["'](.*?)["']/);
+                    if (match) cleanInput = match[1];
+                }
+
+                img.src = cleanInput;
+                
+                img.onload = function() {
+                    document.getElementById('result2').style.display = 'block';
+                    downloadBtn.href = cleanInput;
+                    
+                    const mime = cleanInput.match(/data:([^;]+);/);
+                    if(mime && mime[1]) {
+                        downloadBtn.download = `image.${mime[1].split('/')[1]}`;
+                    } else {
+                        downloadBtn.download = "image.png";
+                    }
+                    
+                    resetBtn();
+                };
+
+                img.onerror = function() {
+                    showToast("Invalid Base64 code", true);
+                    resetBtn();
+                };
+            }, 100);
+
+            function resetBtn() {
+                loader.style.display = 'none';
+                btnText.style.display = 'inline';
+                btn.disabled = false;
+            }
+        }
+
+        function clearTab2() {
+            document.getElementById('base64Input').value = "";
+            document.getElementById('result2').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
